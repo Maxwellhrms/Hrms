@@ -781,7 +781,7 @@ $("#employeetype").change(function(){
 
 
 $("#delete_sal").click(function(){
-    yearmonth = $("#yearmonth").val();
+    let yearmonth = $("#yearmonth").val();
     if (yearmonth == 0 || yearmonth == "") {
         $("#yearmonth").focus();
         $('#yearmontherror').html("Please Select Date");
@@ -790,7 +790,7 @@ $("#delete_sal").click(function(){
         $('#yearmontherror').html("");
     }
 
-    cmp_id = $("#promotion_company_id").val();
+    let cmp_id = $("#promotion_company_id").val();
     if (cmp_id == 0 || cmp_id == "") {
         $("#promotion_company_id").focus();
         $('#promotion_company_id_error').html("Please Select Company Name");
@@ -799,7 +799,7 @@ $("#delete_sal").click(function(){
         $('#promotion_company_id_error').html("");
     }
 
-    emptype = $("#emptype").val();
+    let emptype = $("#emptype").val();
     if (emptype == 0 || emptype == "") {
         $("#employeetype").focus();
         $('#employeetype_error').html("Please Select Employee Type");
@@ -808,13 +808,13 @@ $("#delete_sal").click(function(){
         $('#emptype_error').html("");
     }
 
-    emp_code = $("#promotion_employeeid").val();
+    let emp_code = $("#promotion_employeeid").val();
     if (emp_code == 0 || emp_code == "") {
-        $("#resigned_employeeid").focus();
-        $('#resigned_employeeid_error').html("Please Select Employee Id");
+        $("#promotion_employeeid").focus();
+        $('#promotion_employeeid_error').html("Please Select Employee Id");
         return false;
     } else {
-        $('#resigned_employeeid_error').html("");
+        $('#promotion_employeeid_error').html("");
     }
     $.ajax({
             async: false,

@@ -1651,7 +1651,11 @@ class Salaries_model extends Adminmodel
                 group by mxemp_leave_bal_emp_id) as CurrentOCH,
                 CONCAT(mxemp_emp_fname , ' ' , mxemp_emp_lname) as EmployeeName,mx_attendance_emp_code as EmployeeID,
                 count(*) AS Totaldays,
+                
                 sum(case when mx_attendance_first_half = 'WO' AND mx_attendance_second_half = 'WO' then 1 else 0 end) AS Week_Off,
+                sum(case when mx_attendance_first_half = 'WO' AND mx_attendance_second_half != 'WO' then 0.5 else 0 end) AS First_Half_Week_Off,
+                sum(case when mx_attendance_first_half != 'WO' AND mx_attendance_second_half = 'WO' then 0.5 else 0 end) AS Second_Half_Week_Off,
+                
                 sum(case when mx_attendance_first_half = 'PH' AND mx_attendance_second_half = 'PH' then 1 else 0 end) AS Public_Holiday,
                 sum(case when mx_attendance_first_half = 'PH' AND mx_attendance_second_half != 'PH' then 0.5 else 0 end) AS First_Half_Public_Holiday,
                 sum(case when mx_attendance_first_half != 'PH' AND mx_attendance_second_half = 'PH' then 0.5 else 0 end) AS Second_Half_Public_Holiday,
@@ -8576,12 +8580,13 @@ class Salaries_model extends Adminmodel
 
                         //-----------------NEW BY SHABABU(24-09-2022)
                         $leaves_data = $this->get_leaves_count_data($emp_code, $year . "_" . $month);
+
                         // print_r($leaves_data);exit;
                         /*$present_days = $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present + $leaves_data[0]->First_Half_Present_Cl_Applied + $leaves_data[0]->Second_Half_Present_Cl_Applied + $leaves_data[0]->First_Half_Present_Sl_Applied + $leaves_data[0]->Second_Half_Present_Sl_Applied + $leaves_data[0]->First_Half_Present_El_Applied + $leaves_data[0]->Second_Half_Present_El_Applied + $leaves_data[0]->First_Half_Present_AR_Applied + $leaves_data[0]->Second_Half_Present_AR_Applied + $leaves_data[0]->First_Half_Present_OD_Applied + $leaves_data[0]->Second_Half_Present_OD_Applied + $leaves_data[0]->First_Half_Present_OT_Applied + $leaves_data[0]->Second_Half_Present_OT_Applied + $leaves_data[0]->First_Half_Present_SHRT_Applied + $leaves_data[0]->Second_Half_Present_SHRT_Applied + $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->onduty_full_day + $leaves_data[0]->First_Half_onduty + $leaves_data[0]->Second_Half_onduty + $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot + $leaves_data[0]->Shortleave + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave;*/
 
                         $present_days = $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present + $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave + $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
 
-                        $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                        $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                         $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                         $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                         $public_holiday = $PH + $OH;
@@ -8710,12 +8715,12 @@ class Salaries_model extends Adminmodel
                                 // echo $attendance_data->mx_attendance_emp_code;
                                 // echo $attendance_data->mx_attendance_date;
                                 // echo $second_half;exit;
-                                if ($first_half != "AB" && $first_half != "LOP") {
+                                if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                                     $first_half_count = 0.5;
                                 } else {
                                     $first_half_count = 0;
                                 }
-                                if ($second_half != "AB" && $second_half != "LOP") {
+                                if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                                     $second_half_count = 0.5;
                                 } else {
                                     $second_half_count = 0;
@@ -9445,9 +9450,9 @@ class Salaries_model extends Adminmodel
                                             //------------------- END ESI CALCULATION FOR HRA
                                             //************************************   END FOR HRA   **********************************
                                         } else if ($column_inc_is_tsp == 1) {
-                                            $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                            $tsp_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                         } else if ($column_inc_is_proffesionals_charges == 1) {
-                                            $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                            $professional_charges_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                         }
 
                                         // echo $professional_charges_amount;exit;
@@ -10401,7 +10406,7 @@ class Salaries_model extends Adminmodel
 
                     $present_days =  $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present +  $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave +  $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
                     // echo $present_days;exit;
-                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                     $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                     $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                     $public_holiday = $PH + $OH;
@@ -10517,12 +10522,12 @@ class Salaries_model extends Adminmodel
                             // echo $attendance_data->mx_attendance_emp_code;
                             // echo $attendance_data->mx_attendance_date;
                             // echo $second_half;exit;
-                            if ($first_half != "AB" && $first_half != "LOP") {
+                            if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                                 $first_half_count = 0.5;
                             } else {
                                 $first_half_count = 0;
                             }
-                            if ($second_half != "AB" && $second_half != "LOP") {
+                            if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                                 $second_half_count = 0.5;
                             } else {
                                 $second_half_count = 0;
@@ -11268,9 +11273,9 @@ class Salaries_model extends Adminmodel
                                         //------------------- END ESI CALCULATION FOR HRA
                                         //************************************   END FOR HRA   **********************************
                                     }else if($column_inc_is_tsp == 1){
-                                        $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $tsp_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }else if($column_inc_is_proffesionals_charges == 1){
-                                        $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $professional_charges_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }
 
                                     // echo $professional_charges_amount;exit;
@@ -11752,8 +11757,8 @@ class Salaries_model extends Adminmodel
                     //-----------NEW BY SHABABU(30-06-2022)
 
                     $final_comp_esi_cont_basic = rounding_number(($esi_comp_cont_on_basic + $esi_comp_cont_on_hra),$esi_comp_cont_round_type);
-                    $final_array['mxsal_esi_emp_cont'] = $final_emp_esi_cont_basic;
-                    $final_array['mxsal_esi_comp_cont'] = $final_comp_esi_cont_basic;
+                    $final_array['mxsal_esi_emp_cont'] = isset($final_emp_esi_cont_basic) && isset($final_emp_esi_cont_basic) ? $final_emp_esi_cont_basic : 0;
+                    $final_array['mxsal_esi_comp_cont'] = isset($final_comp_esi_cont_basic) && isset($final_comp_esi_cont_basic) ? $final_comp_esi_cont_basic : 0;
                     //-----------End NEW BY SHABABU(30-06-2022)
                     // $final_array['mxsal_esi_emp_cont'] = $esi_emp_cont_on_basic + $esi_emp_cont_on_hra;
                     // $final_array['mxsal_esi_comp_cont'] = $esi_comp_cont_on_basic + $esi_comp_cont_on_hra;
@@ -12069,7 +12074,7 @@ class Salaries_model extends Adminmodel
 
                     $present_days = $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present +  $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave +  $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
 
-                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                     $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                     $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                     $public_holiday = $PH + $OH;
@@ -12167,12 +12172,12 @@ class Salaries_model extends Adminmodel
                             // echo $attendance_data->mx_attendance_emp_code;
                             // echo $attendance_data->mx_attendance_date;
                             // echo $second_half;exit;
-                            if ($first_half != "AB" && $first_half != "LOP") {
+                            if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                                 $first_half_count = 0.5;
                             } else {
                                 $first_half_count = 0;
                             }
-                            if ($second_half != "AB" && $second_half != "LOP") {
+                            if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                                 $second_half_count = 0.5;
                             } else {
                                 $second_half_count = 0;
@@ -13051,9 +13056,9 @@ class Salaries_model extends Adminmodel
                                         //------------------- END ESI CALCULATION FOR HRA
                                         //************************************   END FOR HRA   **********************************
                                     }else if($column_inc_is_tsp == 1){
-                                        $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $tsp_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }else if($column_inc_is_proffesionals_charges == 1){
-                                        $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $professional_charges_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }
 
                                     // echo $professional_charges_amount;exit;
@@ -13085,47 +13090,358 @@ class Salaries_model extends Adminmodel
                         // print_r($new_pt_filtered_array);
                         // exit;
                         // echo count($new_pt_filtered_array);exit;
+                        // Code UPDATED BY VARAPRASAD for The PT SLABS and monthly calculation for KARNATAKA & TAMILNADU
+                        // UPDATED ON 10/NOV/2026
                         if (count($new_pt_filtered_array) == 1) {
-                            $pt_id = $new_pt_filtered_array[0]->mxpt_id;
-                            $pt_no = $new_pt_filtered_array[0]->mxpt_pt_in_no;
-                            $pt_type = $new_pt_filtered_array[0]->mxpt_pt_type;
-                            $pt_year_type = $new_pt_filtered_array[0]->mxpt_year_type;
-                            // echo $actual_gross;exit;
-                            // $pt_slab_rate_array = $this->getPt_slab_rates_for_sal($pt_id, $emp_comp_code, $emp_div_code, $emp_state_code, $emp_branch_code, $emp_employee_type, $pt_year_type, $month, $actual_gross, $pt_type);
-                            $original_pt_slab_rate_array = $this->getPt_slab_rates_for_sal($pt_id, $emp_comp_code, $emp_div_code, $emp_state_code, $emp_branch_code, $emp_employee_type, $pt_year_type, $month, $original_actual_gross, $pt_type);
-                            // print_r($original_pt_slab_rate_array);exit;
-                            //--------------NEW BY SHABABU(19-09-2021)
-                            // $curr_sal_plus_arrears = $arear_amount + $emp_current_sal;
-                            // echo $curr_sal_plus_arrears;exit;
-                            // $pt_slab_rate_array_for_current_salary = $this->getPt_slab_rates_for_sal($pt_id, $emp_comp_code, $emp_div_code, $emp_state_code, $emp_branch_code, $emp_employee_type, $pt_year_type, $month, $emp_current_sal, $pt_type);
-                            $combined_actual_gross = $original_actual_gross + $actual_gross;
-                            $pt_slab_rate_array_for_combined_salary = $this->getPt_slab_rates_for_sal($pt_id, $emp_comp_code, $emp_div_code, $emp_state_code, $emp_branch_code, $emp_employee_type, $pt_year_type, $month, $combined_actual_gross, $pt_type);
-                            // $pt_amount_current_sal = $pt_slab_rate_array_for_current_salary[0]->mxpt_slb_amount;
-                            // $pt_amount_updated_sal = $pt_slab_rate_array_for_updated_salary[0]->mxpt_slb_amount;
-                            $pt_amount_original_sal = $original_pt_slab_rate_array[0]->mxpt_slb_amount;
-                            $pt_amount_combined_sal = $pt_slab_rate_array_for_combined_salary[0]->mxpt_slb_amount;
 
-                            // echo "PT Amount Current Sal = ".$pt_amount_current_sal.", PT Amount Updated Sal =".$pt_amount_updated_sal;exit;
-                            //--------------NEW BY SHABABU(19-09-2021)
-                            // echo count($pt_slab_rate_array);exit;
-                            if (count($original_pt_slab_rate_array) == 1) {
-                                if($pt_amount_original_sal != $pt_amount_combined_sal){
-                                    $pt_amount = $pt_amount_combined_sal - $pt_amount_original_sal;
-                                }else{
-                                    // $pt_amount = $pt_slab_rate_array[0]->mxpt_slb_amount;
+                            /*
+                             * =========================================================
+                             * PT MASTER DETAILS
+                             * =========================================================
+                             */
+                            $pt_id        = $new_pt_filtered_array[0]->mxpt_id;
+                            $pt_no        = $new_pt_filtered_array[0]->mxpt_pt_in_no;
+                            $pt_type      = (int)$new_pt_filtered_array[0]->mxpt_pt_type;
+                            $pt_year_type = $new_pt_filtered_array[0]->mxpt_year_type;
+
+                            /*
+                             * =========================================================
+                             * STATE DETAILS
+                             * =========================================================
+                             *
+                             * Karnataka  = 18
+                             * Tamil Nadu = 31
+                             */
+                            $state_code = (int)$emp_state_code;
+                            $month_no   = (int)$month;
+                            $year_no    = (int)$year;
+
+                            /*
+                             * =========================================================
+                             * INITIAL VALUES
+                             * =========================================================
+                             *
+                             * original_actual_gross = Original salary gross
+                             * actual_gross          = Arrear gross
+                             *
+                             * Combined gross = Original gross + Arrear gross
+                             */
+                            $original_actual_gross = (float)$original_actual_gross;
+                            $arrear_actual_gross   = (float)$actual_gross;
+
+                            $original_pt_gross = $original_actual_gross;
+                            $combined_pt_gross = $original_actual_gross + $arrear_actual_gross;
+
+                            $pt_amount = 0;
+
+                            /*
+                             * =========================================================
+                             * TAMIL NADU - STATE 31
+                             * =========================================================
+                             *
+                             * PT Type 3 - Half Yearly
+                             *
+                             * September:
+                             *     April -> September cumulative gross
+                             *
+                             * March:
+                             *     October previous year -> March current year
+                             *
+                             * Other months:
+                             *     No PT
+                             */
+                            if ($state_code === 31) {
+
+                                if ($pt_type === 3) {
+
+                                    /*
+                                     * -------------------------------------------------
+                                     * SEPTEMBER - APRIL TO SEPTEMBER
+                                     * -------------------------------------------------
+                                     */
+                                    if ($month_no === 9) {
+
+                                        $original_pt_gross = $this->get_employee_pt_period_gross(
+                                            $emp_code,
+                                            $emp_employee_type,
+                                            $year_no,
+                                            4,
+                                            $year_no,
+                                            9
+                                        );
+
+                                        $original_pt_gross = (float)$original_pt_gross;
+
+                                        /*
+                                         * Add arrear gross to the original cumulative
+                                         * six-month gross.
+                                         */
+                                        $combined_pt_gross = $original_pt_gross + $arrear_actual_gross;
+
+                                    }
+
+                                    /*
+                                     * -------------------------------------------------
+                                     * MARCH - OCTOBER TO MARCH
+                                     * -------------------------------------------------
+                                     */
+                                    elseif ($month_no === 3) {
+
+                                        $original_pt_gross = $this->get_employee_pt_period_gross(
+                                            $emp_code,
+                                            $emp_employee_type,
+                                            $year_no - 1,
+                                            10,
+                                            $year_no,
+                                            3
+                                        );
+
+                                        $original_pt_gross = (float)$original_pt_gross;
+
+                                        /*
+                                         * Add arrear gross to the original cumulative
+                                         * six-month gross.
+                                         */
+                                        $combined_pt_gross = $original_pt_gross + $arrear_actual_gross;
+
+                                    }
+
+                                    /*
+                                     * -------------------------------------------------
+                                     * OTHER MONTHS - NO PT
+                                     * -------------------------------------------------
+                                     */
+                                    else {
+
+                                        $pt_amount = 0;
+
+                                    }
+
+                                } else {
+
+                                    /*
+                                     * Tamil Nadu supports Half-Yearly PT Type 3 only.
+                                     */
                                     $pt_amount = 0;
+
                                 }
-                            } else if (count($original_pt_slab_rate_array) > 1) {
-                                // print_r($pt_slab_rate_array);
-                                // exit;
-                                $message = "WE ARE GETTING PT SLAB MASTER MULTIPLE ARRAYS CONTACT DEVELOPER.......";
-                                getjsondata(0,$message);
-                                // echo "225";
-                                // $this->rollback();
-                                // exit;
-                            } else {
-                                $pt_amount = 0;
+
                             }
+
+                            /*
+                             * =========================================================
+                             * KARNATAKA / OTHER STATES
+                             * =========================================================
+                             *
+                             * Monthly PT.
+                             *
+                             * Original gross:
+                             *     Original salary gross.
+                             *
+                             * Combined gross:
+                             *     Original salary gross + arrear gross.
+                             *
+                             * Month is not used for slab selection.
+                             */
+                            else {
+
+                                $original_pt_gross = (float)$original_actual_gross;
+
+                                $combined_pt_gross = (
+                                    $original_actual_gross + $arrear_actual_gross
+                                );
+
+                            }
+
+                            /*
+                             * =========================================================
+                             * PT SLAB CALCULATION
+                             * =========================================================
+                             */
+                            if (
+                                $state_code !== 31 ||
+                                (
+                                    $state_code === 31 &&
+                                    $pt_type === 3 &&
+                                    in_array($month_no, array(3, 9), true)
+                                )
+                            ) {
+
+                                /*
+                                 * =====================================================
+                                 * SLAB MONTH
+                                 * =====================================================
+                                 *
+                                 * Karnataka : NULL
+                                 * Other     : NULL
+                                 * Tamil Nadu: Current deduction month
+                                 */
+                                if ($state_code === 31) {
+
+                                    $slab_month = $month_no;
+
+                                } else {
+
+                                    $slab_month = null;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * ORIGINAL SALARY PT SLAB
+                                 * =====================================================
+                                 */
+                                $original_pt_slab_rate_array = $this->getPt_slab_rates_for_sal_new(
+                                    $pt_id,
+                                    $emp_comp_code,
+                                    $emp_div_code,
+                                    $emp_state_code,
+                                    $emp_branch_code,
+                                    $emp_employee_type,
+                                    $pt_year_type,
+                                    $slab_month,
+                                    $original_pt_gross,
+                                    $pt_type
+                                );
+
+                                /*
+                                 * =====================================================
+                                 * COMBINED SALARY PT SLAB
+                                 * =====================================================
+                                 */
+                                $combined_pt_slab_rate_array = $this->getPt_slab_rates_for_sal_new(
+                                    $pt_id,
+                                    $emp_comp_code,
+                                    $emp_div_code,
+                                    $emp_state_code,
+                                    $emp_branch_code,
+                                    $emp_employee_type,
+                                    $pt_year_type,
+                                    $slab_month,
+                                    $combined_pt_gross,
+                                    $pt_type
+                                );
+
+                                /*
+                                 * =====================================================
+                                 * VALIDATE MULTIPLE SLAB RESULTS
+                                 * =====================================================
+                                 */
+                                if (
+                                    count($original_pt_slab_rate_array) > 1 ||
+                                    count($combined_pt_slab_rate_array) > 1
+                                ) {
+
+                                    $this->db->trans_rollback();
+
+                                    $message = "WE ARE GETTING PT SLAB MASTER MULTIPLE ARRAYS CONTACT DEVELOPER.......";
+
+                                    getjsondata(0, $message);
+                                    exit;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * ORIGINAL SALARY PT AMOUNT
+                                 * =====================================================
+                                 */
+                                if (count($original_pt_slab_rate_array) === 1) {
+
+                                    $pt_amount_original_sal = (float)
+                                    $original_pt_slab_rate_array[0]->mxpt_slb_amount;
+
+                                } else {
+
+                                    $pt_amount_original_sal = 0;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * COMBINED SALARY PT AMOUNT
+                                 * =====================================================
+                                 */
+                                if (count($combined_pt_slab_rate_array) === 1) {
+
+                                    $pt_amount_combined_sal = (float)
+                                    $combined_pt_slab_rate_array[0]->mxpt_slb_amount;
+
+                                } else {
+
+                                    $pt_amount_combined_sal = 0;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * KARNATAKA FEBRUARY SPECIAL RULE
+                                 * =====================================================
+                                 *
+                                 * Only Karnataka (18).
+                                 *
+                                 * February PT = ₹300.
+                                 *
+                                 * Apply the special amount to BOTH original and
+                                 * combined salary PT before calculating the difference.
+                                 */
+                                if ($state_code === 18 && $month_no === 2) {
+
+                                    $pt_amount_original_sal = 300;
+                                    $pt_amount_combined_sal = 300;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * ARREAR PT DIFFERENCE
+                                 * =====================================================
+                                 *
+                                 * Arrear PT =
+                                 * Combined salary PT - Original salary PT
+                                 */
+                                if (
+                                    count($original_pt_slab_rate_array) === 1 ||
+                                    count($combined_pt_slab_rate_array) === 1
+                                ) {
+
+                                    $pt_amount = (
+                                        $pt_amount_combined_sal - $pt_amount_original_sal
+                                    );
+
+                                } else {
+
+                                    $pt_amount = 0;
+
+                                }
+
+                                /*
+                                 * =====================================================
+                                 * CURRENT MONTH SALARY VALIDATION
+                                 * =====================================================
+                                 *
+                                 * IMPORTANT:
+                                 * Here original_actual_gross is assumed to represent
+                                 * the employee's current month's original salary gross.
+                                 *
+                                 * If there is no current month's salary, PT is zero.
+                                 *
+                                 * If current month's gross is less than arrear PT,
+                                 * PT is zero.
+                                 */
+                                $current_month_gross = (float)$original_actual_gross;
+
+                                if (
+                                    $current_month_gross <= 0 ||
+                                    $current_month_gross < $pt_amount
+                                ) {
+
+                                    $pt_amount = 0;
+
+                                }
+
+                            }
+
                         } else {
                             // echo "224"; //---->If we get two arrays for pt we will fire error message
                             $message = "WE ARE GETTING PT MASTER MULTIPLE ARRAYS CONTACT DEVELOPER.......";
@@ -13599,7 +13915,7 @@ class Salaries_model extends Adminmodel
 
                 $present_days = $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present +  $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave +  $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
 
-                $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                 $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                 $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                 $public_holiday = $PH + $OH;
@@ -13714,12 +14030,12 @@ class Salaries_model extends Adminmodel
                         // echo $attendance_data->mx_attendance_emp_code;
                         // echo $attendance_data->mx_attendance_date;
                         // echo $second_half;exit;
-                        if ($first_half != "AB" && $first_half != "LOP") {
+                        if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                             $first_half_count = 0.5;
                         } else {
                             $first_half_count = 0;
                         }
-                        if ($second_half != "AB" && $second_half != "LOP") {
+                        if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                             $second_half_count = 0.5;
                         } else {
                             $second_half_count = 0;
@@ -14452,9 +14768,9 @@ class Salaries_model extends Adminmodel
                                     //------------------- END ESI CALCULATION FOR HRA
                                     //************************************   END FOR HRA   **********************************
                                 }else if($column_inc_is_tsp == 1){
-                                    $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                    $tsp_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                 }else if($column_inc_is_proffesionals_charges == 1){
-                                    $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                    $professional_charges_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                 }
 
                                 // echo $professional_charges_amount;exit;
@@ -14991,7 +15307,7 @@ class Salaries_model extends Adminmodel
 
                 $present_days = $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present +  $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave +  $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
 
-                $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                 $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                 $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                 $public_holiday = $PH + $OH;
@@ -15090,12 +15406,12 @@ class Salaries_model extends Adminmodel
                         // echo $attendance_data->mx_attendance_emp_code;
                         // echo $attendance_data->mx_attendance_date;
                         // echo $second_half;exit;
-                        if ($first_half != "AB" && $first_half != "LOP") {
+                        if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                             $first_half_count = 0.5;
                         } else {
                             $first_half_count = 0;
                         }
-                        if ($second_half != "AB" && $second_half != "LOP") {
+                        if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                             $second_half_count = 0.5;
                         } else {
                             $second_half_count = 0;
@@ -15825,9 +16141,9 @@ class Salaries_model extends Adminmodel
                                     //------------------- END ESI CALCULATION FOR HRA
                                     //************************************   END FOR HRA   **********************************
                                 }else if($column_inc_is_tsp == 1){
-                                    $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                    $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $total_days), 2, '.', '');
                                 }else if($column_inc_is_proffesionals_charges == 1){
-                                    $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                    $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $total_days), 2, '.', '');
                                 }
 
                                 // echo $professional_charges_amount;exit;
@@ -16542,7 +16858,7 @@ class Salaries_model extends Adminmodel
 
                     $present_days =  $present_days_from_attendance = $leaves_data[0]->Present + $leaves_data[0]->First_Half_Present + $leaves_data[0]->Second_Half_Present +  $leaves_data[0]->regulation_full_day + $leaves_data[0]->First_Half_regulation + $leaves_data[0]->Second_Half_regulation + $leaves_data[0]->First_Half_Shortleave + $leaves_data[0]->Second_Half_Shortleave +  $leaves_data[0]->ot_full_day + $leaves_data[0]->First_Half_ot + $leaves_data[0]->Second_Half_ot;
                     // echo $present_days;exit;
-                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off;
+                    $wo = ($leaves_data[0]->Week_Off == null) ? 0 : $leaves_data[0]->Week_Off + $leaves_data[0]->First_Half_Week_Off + $leaves_data[0]->Second_Half_Week_Off;
                     $PH = $leaves_data[0]->Public_Holiday + $leaves_data[0]->First_Half_Public_Holiday + $leaves_data[0]->Second_Half_Public_Holiday;
                     $OH = $leaves_data[0]->Optional_Holiday + $leaves_data[0]->First_Half_Optional_Holiday + $leaves_data[0]->Second_Half_Optional_Holiday;
                     $public_holiday = $PH + $OH;
@@ -16658,12 +16974,12 @@ class Salaries_model extends Adminmodel
                             // echo $attendance_data->mx_attendance_emp_code;
                             // echo $attendance_data->mx_attendance_date;
                             // echo $second_half;exit;
-                            if ($first_half != "AB" && $first_half != "LOP") {
+                            if ($first_half != "AB" && $first_half != "LOP" && $first_half != "OD") {
                                 $first_half_count = 0.5;
                             } else {
                                 $first_half_count = 0;
                             }
-                            if ($second_half != "AB" && $second_half != "LOP") {
+                            if ($second_half != "AB" && $second_half != "LOP" && $second_half != "OD") {
                                 $second_half_count = 0.5;
                             } else {
                                 $second_half_count = 0;
@@ -17409,9 +17725,9 @@ class Salaries_model extends Adminmodel
                                         //------------------- END ESI CALCULATION FOR HRA
                                         //************************************   END FOR HRA   **********************************
                                     }else if($column_inc_is_tsp == 1){
-                                        $tsp_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $tsp_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }else if($column_inc_is_proffesionals_charges == 1){
-                                        $professional_charges_amount = number_format(((($final_rate_basic) / $total_days_in_month) * $present_days_of_employees_in_month), 2, '.', '');
+                                        $professional_charges_amount = number_format(((($gross_sal) / $total_days_in_month) * $total_days), 2, '.', '');
                                     }
 
                                     // echo $professional_charges_amount;exit;
