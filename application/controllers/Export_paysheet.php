@@ -1883,13 +1883,13 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         foreach ($paysheet_array as $pData) {
             $leaves = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month);
             $present = $leaves[0]->Present + $leaves[0]->First_Half_Present + $leaves[0]->Second_Half_Present + $leaves[0]->regulation_full_day + $leaves[0]->First_Half_regulation + $leaves[0]->Second_Half_regulation + $leaves[0]->First_Half_Shortleave + $leaves[0]->Second_Half_Shortleave + $leaves[0]->ot_full_day + $leaves[0]->First_Half_ot + $leaves[0]->Second_Half_ot;
-            $wo = $leaves[0]->Week_Off;
+            $wo = $leaves[0]->Week_Off  + $leaves[0]->First_Half_Week_Off + $leaves[0]->Second_Half_Week_Off;
             $ph_oh = $leaves[0]->Public_Holiday + $leaves[0]->First_Half_Public_Holiday + $leaves[0]->Second_Half_Public_Holiday + $leaves[0]->Optional_Holiday + $leaves[0]->First_Half_Optional_Holiday + $leaves[0]->Second_Half_Optional_Holiday;
             $cl = $leaves[0]->Casualleave + $leaves[0]->First_Half_Casualleave + $leaves[0]->Second_Half_Casualleave;
             $sl = $leaves[0]->Sickleave + $leaves[0]->First_Half_Sickleave + $leaves[0]->Second_Half_Sickleave;
             $el = $leaves[0]->Earnedleave + $leaves[0]->First_Half_Earnedleave + $leaves[0]->Second_Half_Earnedleave;
             $ml = $leaves[0]->Meternityleave + $leaves[0]->First_Half_Meternityleave + $leaves[0]->Second_Half_Meternityleave;
-            $total_days = $present + $wo + $ph_oh + $cl + $sl + $el;
+            $total_days = $present + $wo + $ph_oh + $cl + $sl + $el + $ml;
             $lop = $daysInMonth - $total_days;
 
             $mxsal_actual_gross=$pData->mxsal_actual_gross;
@@ -2106,9 +2106,10 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
         foreach ($paysheet_array as $pData) {
             $lv = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month)[0];
-            $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day + $lv->ot_full_day;
-            $ph_oh = $lv->Public_Holiday + $lv->Optional_Holiday;
-            $pay_days = $present + $lv->Week_Off + $ph_oh + $lv->Casualleave + $lv->Sickleave + $lv->Earnedleave;
+            $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day  + $lv->First_Half_regulation  + $lv->Second_Half_regulation + $lv->First_Half_Shortleave + $lv->Second_Half_Shortleave + $lv->ot_full_day + $lv->First_Half_ot + $lv->Second_Half_ot;
+            $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
+            $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
+            $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
             $lop_days = $daysInMonth - $pay_days;
 
             $stipend_earned = (float)$pData->mxsal_net_sal;
@@ -2122,7 +2123,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $sheet->setCellValue('C' . $rowIndex, $pData->mxemp_emp_fname . ' ' . $pData->mxemp_emp_lname . "\nSIGN: __________");
             $sheet->setCellValue('D' . $rowIndex, 'TRAINEE');
             $sheet->setCellValue('E' . $rowIndex, $present);
-            $sheet->setCellValue('F' . $rowIndex, $lv->Week_Off);
+            $sheet->setCellValue('F' . $rowIndex, $wo);
             $sheet->setCellValue('G' . $rowIndex, $ph_oh);
             $sheet->setCellValue('H' . $rowIndex, $lop_days);
             $sheet->setCellValue('I' . $rowIndex, $pay_days);
@@ -2272,9 +2273,11 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
         foreach ($paysheet_array as $pData) {
             $lv = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month)[0];
-            $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day + $lv->ot_full_day;
-            $ph_oh = $lv->Public_Holiday + $lv->Optional_Holiday;
-            $pay_days = $present + $lv->Week_Off + $ph_oh + $lv->Casualleave + $lv->Sickleave + $lv->Earnedleave;
+            $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day  + $lv->First_Half_regulation  + $lv->Second_Half_regulation + $lv->First_Half_Shortleave + $lv->Second_Half_Shortleave + $lv->ot_full_day + $lv->First_Half_ot + $lv->Second_Half_ot;
+            $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
+            $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
+            $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
+            $lop_days = $daysInMonth - $pay_days;
 
             $sheet->setCellValue('A' . $rowIndex, $i++);
             $sheet->setCellValueExplicit('B' . $rowIndex, $pData->mxsal_emp_code, PHPExcel_Cell_DataType::TYPE_STRING);
@@ -2286,9 +2289,9 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
             $sheet->setCellValue('D' . $rowIndex, 'PROFESSIONAL');
             $sheet->setCellValue('E' . $rowIndex, $present);
-            $sheet->setCellValue('F' . $rowIndex, $lv->Week_Off);
+            $sheet->setCellValue('F' . $rowIndex, $wo);
             $sheet->setCellValue('G' . $rowIndex, $ph_oh);
-            $sheet->setCellValue('H' . $rowIndex, ($daysInMonth - $pay_days));
+            $sheet->setCellValue('H' . $rowIndex, $lop_days);
             $sheet->setCellValue('I' . $rowIndex, $pay_days);
             $sheet->setCellValue('J' . $rowIndex, $pData->mxsal_gross_sal);
             $sheet->setCellValue('K' . $rowIndex, $pData->mxsal_actual_gross);
@@ -2488,7 +2491,8 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
                 $CL = $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave;
                 $SL = $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave;
                 $EL = $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave;
-                $pay_days = $present + $lv->Week_Off + $ph_oh + $CL + $SL + $EL;
+                $WO =  $lv->Week_Off + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
+                $pay_days = $present + $WO + + $ph_oh + $CL + $SL + $EL;
                 $lop = $daysInMonth - $pay_days;
 
                 $mxsal_actual_gross=$pData->mxsal_actual_gross;
@@ -2501,7 +2505,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
     <td width="'.$w['code'].'">'.$pData->mxsal_emp_code.'<br>'.$pData->mxemp_emp_uan_number.'</td>
     <td height="45" width="'.$w['name'].'">'.$pData->mxemp_emp_fname.' '.$pData->mxemp_emp_lname.'<br><i>SIGN OF EMP:</i><br><br><br>________________</td>
     <td width="'.$w['days'].'" align="center">'.$present.'</td>
-    <td width="'.$w['sun'].'" align="center">'.$lv->Week_Off.'</td>
+    <td width="'.$w['sun'].'" align="center">'.$WO.'</td>
     <td width="'.$w['ph'].'" align="center">'.$ph_oh.'</td>
     <td width="'.$w['lv'].'" align="center">'.$EL.'</td>
     <td width="'.$w['lv'].'" align="center">'.$CL.'</td>
@@ -2635,11 +2639,10 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
             foreach ($current_page_data as $pData) {
                 $lv = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month)[0];
-                $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day + $lv->ot_full_day;
-                $ph_oh = $lv->Public_Holiday + $lv->Optional_Holiday;
-
-                // LOP Calculation (assuming LOP is total days minus pay days)
-                $pay_days = $present + $lv->Week_Off + $ph_oh + $lv->Casualleave + $lv->Sickleave + $lv->Earnedleave;
+                $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day  + $lv->First_Half_regulation  + $lv->Second_Half_regulation + $lv->First_Half_Shortleave + $lv->Second_Half_Shortleave + $lv->ot_full_day + $lv->First_Half_ot + $lv->Second_Half_ot;
+                $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
+                $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
+                $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
                 $lop_days = $daysInMonth - $pay_days;
 
                 $consultancy_earned = (float)$pData->mxsal_net_sal;
@@ -2653,7 +2656,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
                 <td height="50">'.$pData->mxemp_emp_fname.' '.$pData->mxemp_emp_lname.'<br><i>SIGN:</i><br>__________</td>
                 <td align="center">PROFESSIONAL CHARGES</td>
                 <td align="center">'.$present.'</td>
-                <td align="center">'.$lv->Week_Off.'</td>
+                <td align="center">'.$wo.'</td>
                 <td align="center">'.$ph_oh.'</td>
                 <td align="center" bgcolor="#f2dede">'.$lop_days.'</td>
                 <td align="center">'.$pay_days.'</td>
@@ -2749,9 +2752,10 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
             foreach ($current_page_data as $pData) {
                 $lv = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month)[0];
-                $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day + $lv->ot_full_day;
-                $ph_oh = $lv->Public_Holiday + $lv->Optional_Holiday;
-                $pay_days = $present + $lv->Week_Off + $ph_oh + $lv->Casualleave + $lv->Sickleave + $lv->Earnedleave;
+                $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day  + $lv->First_Half_regulation  + $lv->Second_Half_regulation + $lv->First_Half_Shortleave + $lv->Second_Half_Shortleave + $lv->ot_full_day + $lv->First_Half_ot + $lv->Second_Half_ot;
+                $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
+                $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
+                $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
                 $lop_days = $daysInMonth - $pay_days;
 
                 $stipend_earned = (float)$pData->mxsal_net_sal;
@@ -2768,7 +2772,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
                 <td height="50">'.$pData->mxemp_emp_fname.' '.$pData->mxemp_emp_lname.'<br><i>SIGN:</i><br>__________</td>
                 <td align="center">TRAINEE</td>
                 <td align="center">'.$present.'</td>
-                <td align="center">'.$lv->Week_Off.'</td>
+                <td align="center">'.$wo.'</td>
                 <td align="center">'.$ph_oh.'</td>
                 <td align="center">'.$lop_days.'</td>
                 <td align="center">'.$pay_days.'</td>
