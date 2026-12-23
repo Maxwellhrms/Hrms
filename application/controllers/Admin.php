@@ -2950,11 +2950,362 @@ public function getemprequesttype(){
         $this->footer();
     }
 
-    public function employee_gratuity_ajax() {
+    public function employee_gratuity_ajax()
+    {
         $this->verifylogin();
+
         $userdata = $this->input->post();
+
+        // Keep the existing employee filtering logic unchanged.
         $data['employeelist'] = $this->Adminmodel->getAllEmployeesFullDetails($userdata);
-        //echo "<pre>";print_r( $data['employeelist']); exit;
+
+        // Every employee's gratuity is calculated as on today's date.
+        $as_of_date = date('Y-m-d');
+
+        // Cache lookup results to avoid repeating the same model calls.
+        $table_names_cache = array();
+        $income_heads_cache = array();
+        $pay_structure_cache = array();
+        $wage_benchmark_cache = array();
+
+        foreach ($data['employeelist'] as $emp) {
+
+            /*
+             * Initialise gratuity-related values.
+             * These values are populated only when the required data is available.
+             */
+            $emp->gratuity_as_on_date = $as_of_date;
+            $emp->last_drawn_gross_salary = null;
+            $emp->last_drawn_actual_basic = null;
+            $emp->last_drawn_rate_basic = null;
+            $emp->current_rate_basic = null;
+            $emp->gratuity_service_years = null;
+            $emp->gratuity_amount = null;
+            $emp->gratuity_calculation_status = 'Pending';
+
+            $company_id = $emp->mxemp_emp_comp_code;
+            $emp_type   = $emp->mxemp_emp_type;
+            $emp_code   = $emp->mxemp_emp_id;
+
+            /*
+             * STEP 1: Identify the employee-specific salary table.
+             * The salary table depends on company and employee type.
+             */
+            if (!isset($table_names_cache[$company_id])) {
+
+                $table_names_cache[$company_id] =
+                    $this->Adminmodel->getemployeetypemasterdetails(null, $company_id);
+            }
+
+            $salary_table = '';
+
+            if (!empty($table_names_cache[$company_id])) {
+
+                foreach ($table_names_cache[$company_id] as $table_data) {
+
+                    if (
+                        $table_data->mxemp_ty_cmpid == $company_id &&
+                        $table_data->mxemp_ty_id == $emp_type
+                    ) {
+                        $salary_table = $table_data->mxemp_ty_table_name;
+                        break;
+                    }
+                }
+            }
+
+            if (empty($salary_table) || !$this->db->table_exists($salary_table)) {
+                $emp->gratuity_calculation_status = 'Salary table unavailable';
+                continue;
+            }
+
+            /*
+             * STEP 2: Fetch the latest generated salary row.
+             *
+             * Important:
+             * - No paid/unpaid filter.
+             * - Only active salary records.
+             * - Latest salary month first.
+             */
+            $salary_row = $this->db
+                ->where('mxsal_emp_code', $emp_code)
+                ->where('mxsal_status', 1)
+                ->order_by('mxsal_year_month', 'DESC')
+                ->limit(1)
+                ->get($salary_table)
+                ->row();
+
+            if (empty($salary_row)) {
+                $emp->gratuity_calculation_status = 'No salary record found';
+                continue;
+            }
+
+            $emp->last_drawn_gross_salary =
+                isset($salary_row->mxsal_gross_sal)
+                    ? (float) $salary_row->mxsal_gross_sal
+                    : null;
+
+            $emp->last_drawn_actual_basic =
+                isset($salary_row->mxsal_actual_basic)
+                    ? (float) $salary_row->mxsal_actual_basic
+                    : null;
+
+            /*
+             * STEP 3: Get income-head details.
+             * Identify Basic through mxincm_is_basic.
+             * Do not assume a fixed income-head ID.
+             */
+            $income_cache_key = $company_id . '_' . $emp_type;
+
+            if (!isset($income_heads_cache[$income_cache_key])) {
+
+                $income_heads_cache[$income_cache_key] =
+                    $this->Adminmodel->get_income_types(
+                        null,
+                        $company_id,
+                        $emp_type
+                    );
+            }
+
+            $basic_head_id = null;
+            $basic_column  = '';
+
+            if (!empty($income_heads_cache[$income_cache_key])) {
+
+                foreach ($income_heads_cache[$income_cache_key] as $income_head) {
+
+                    if (
+                        $income_head->mxincm_comp_id == $company_id &&
+                        $income_head->mxincm_emp_type_id == $emp_type &&
+                        $income_head->mxincm_is_basic == 1
+                    ) {
+                        $basic_head_id = $income_head->mxincm_id;
+                        $basic_column  = $income_head->mxincm_emp_col_name;
+                        break;
+                    }
+                }
+            }
+
+            if (empty($basic_head_id) || empty($basic_column)) {
+                $emp->gratuity_calculation_status = 'Basic income head unavailable';
+                continue;
+            }
+
+            /*
+             * Last drawn Rate of Basic:
+             * Prefer the dedicated mxsal_basic field.
+             * Fall back to the dynamic Basic income-head column.
+             *
+             * This is informational; gratuity uses the CURRENT Rate of Basic below.
+             */
+            if (
+                isset($salary_row->mxsal_basic) &&
+                $salary_row->mxsal_basic !== null
+            ) {
+                $emp->last_drawn_rate_basic = (float) $salary_row->mxsal_basic;
+
+            } elseif (
+                isset($salary_row->$basic_column) &&
+                $salary_row->$basic_column !== null
+            ) {
+                $emp->last_drawn_rate_basic = (float) $salary_row->$basic_column;
+            }
+
+            /*
+             * STEP 4: Get the applicable pay structure through Salaries_model.
+             * No duplicate pay-structure master query here.
+             */
+            $pay_cache_key = $company_id . '_' . $emp_type . '_' . $as_of_date;
+
+            if (!isset($pay_structure_cache[$pay_cache_key])) {
+
+                $pay_structure_cache[$pay_cache_key] =
+                    $this->Salaries_model->getpay_structure(
+                        $company_id,
+                        $emp_type,
+                        $as_of_date
+                    );
+            }
+
+            $pay_structure = $pay_structure_cache[$pay_cache_key];
+
+            if (empty($pay_structure)) {
+                $emp->gratuity_calculation_status = 'Pay structure unavailable';
+                continue;
+            }
+
+            /*
+             * STEP 5: Find the latest effective active Basic child record.
+             *
+             * getpay_structure() supplies the applicable active child records.
+             * We additionally respect mxpsc_affect_from when selecting Basic.
+             */
+            $basic_percentage = null;
+            $latest_basic_date = '';
+
+            foreach ($pay_structure as $pay_data) {
+
+                if (
+                    $pay_data->mxpsc_inc_head_id == $basic_head_id &&
+                    $pay_data->mxpsc_comp_id == $company_id &&
+                    $pay_data->mxpsc_emptype_id == $emp_type &&
+                    $pay_data->mxpsc_type == 1 &&
+                    isset($pay_data->mxpsc_status) &&
+                    $pay_data->mxpsc_status == 1 &&
+                    !empty($pay_data->mxpsc_affect_from) &&
+                    $pay_data->mxpsc_affect_from <= $as_of_date
+                ) {
+
+                    if (
+                        $latest_basic_date === '' ||
+                        $pay_data->mxpsc_affect_from > $latest_basic_date
+                    ) {
+                        $latest_basic_date = $pay_data->mxpsc_affect_from;
+                        $basic_percentage = (float) $pay_data->mxpsc_percentage;
+                    }
+                }
+            }
+
+            if ($basic_percentage === null) {
+                $emp->gratuity_calculation_status = 'Applicable Basic percentage unavailable';
+                continue;
+            }
+
+            /*
+             * STEP 6: Get the current state/branch wage benchmark
+             * through Salaries_model.
+             */
+            $state_id  = $emp->mxemp_emp_state_code;
+            $branch_id = $emp->mxemp_emp_branch_code;
+
+            $wage_cache_key = $state_id . '_' . $branch_id . '_' . $as_of_date;
+
+            if (!isset($wage_benchmark_cache[$wage_cache_key])) {
+
+                $wage_benchmark_cache[$wage_cache_key] =
+                    $this->Salaries_model->get_applicable_wage_benchmark(
+                        $state_id,
+                        $branch_id,
+                        $as_of_date
+                    );
+            }
+
+            $wage_data = $wage_benchmark_cache[$wage_cache_key];
+
+            if (
+                !is_array($wage_data) ||
+                !isset($wage_data['benchmark']) ||
+                !is_numeric($wage_data['benchmark']) ||
+                (float) $wage_data['benchmark'] < 0
+            ) {
+                $emp->gratuity_calculation_status = 'Wage benchmark unavailable';
+                continue;
+            }
+
+            $benchmark_wage = (float) $wage_data['benchmark'];
+
+            /*
+             * STEP 7: Calculate CURRENT Rate of Basic.
+             *
+             * This follows the salary-generation comparison logic.
+             * Use current employee gross salary, not attendance-prorated Basic.
+             */
+            $current_gross = (float) $emp->mxemp_emp_current_salary;
+
+            if ($current_gross < 0) {
+                $emp->gratuity_calculation_status = 'Invalid current gross salary';
+                continue;
+            }
+
+            $calculated_basic_split =
+                $current_gross * ($basic_percentage / 100);
+
+            if ($calculated_basic_split > $benchmark_wage) {
+
+                $current_rate_basic = $calculated_basic_split;
+
+            } else {
+
+                if (
+                    $calculated_basic_split < $benchmark_wage &&
+                    $current_gross < $benchmark_wage
+                ) {
+                    $current_rate_basic = $current_gross;
+
+                } else {
+                    $current_rate_basic = $benchmark_wage;
+                }
+            }
+
+            $emp->current_rate_basic = round($current_rate_basic, 2);
+
+            /*
+             * STEP 8: Calculate service as on today's date.
+             * Do not use relieving date for this calculation.
+             */
+            if (
+                empty($emp->mxemp_emp_date_of_join) ||
+                $emp->mxemp_emp_date_of_join > $as_of_date
+            ) {
+                $emp->gratuity_calculation_status = 'Invalid date of joining';
+                continue;
+            }
+
+            $doj = new DateTime($emp->mxemp_emp_date_of_join);
+            $as_on = new DateTime($as_of_date);
+
+            $service_interval = $doj->diff($as_on);
+
+            $full_years = (int) $service_interval->y;
+            $remaining_months = (int) $service_interval->m;
+            $remaining_days = (int) $service_interval->d;
+
+            /*
+             * Existing service-year rounding rule:
+             * Less than 6 months  = round down.
+             * Exactly 6 months    = add 0.5.
+             * More than 6 months  = round up.
+             */
+            if ($remaining_months < 6) {
+
+                $years_for_formula = $full_years;
+
+            } elseif (
+                $remaining_months == 6 &&
+                $remaining_days == 0
+            ) {
+
+                $years_for_formula = $full_years + 0.5;
+
+            } else {
+
+                $years_for_formula = $full_years + 1;
+            }
+
+            $emp->gratuity_service_years = $years_for_formula;
+
+            /*
+             * STEP 9: Calculate gratuity.
+             *
+             * Formula:
+             * (Current Rate of Basic / 26) * 15 * Eligible Service Years
+             */
+            if ($years_for_formula >= 5) {
+
+                $emp->gratuity_amount = round(
+                    ($current_rate_basic / 26) * 15 * $years_for_formula
+                );
+
+                $emp->gratuity_calculation_status = 'Calculated';
+
+            } else {
+
+                $emp->gratuity_amount = 0;
+                $emp->gratuity_calculation_status = 'Below 5 years';
+            }
+        }
+
+        $data['gratuity_as_on_date'] = $as_of_date;
+
         $this->load->view('employee/gratuityfilterlist', $data);
     }
 

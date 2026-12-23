@@ -124,7 +124,7 @@
                     else { $years_for_formula = $actual_years + 1; $display_yrs = ($actual_years + 1) . " (Rounded Up)"; }
 
                     $basic_salary = ($emp->mxemp_emp_current_salary * $emp->basic_percentage)/100;
-                    $gratuity_amount = round(($basic_salary / 26) * 15 * $years_for_formula);
+                    // $gratuity_amount = round(($basic_salary / 26) * 15 * $years_for_formula);
                     $date_of_exit = !empty($emp->mxemp_emp_resignation_relieving_date) ? $emp->mxemp_emp_resignation_relieving_date : "-";
 
 
@@ -133,7 +133,13 @@
                     $today_date = date('Y-m-d H:i:s');
                     $today_obj = new DateTime($today_date);
                     $grat_applicable_interval = $doj_obj->diff($today_obj);
-                    $grat_applicable_years = $interval->y;
+                    //$grat_applicable_years = $interval->y;
+                    $grat_applicable_years = $grat_applicable_interval->y;
+
+                    /*if($eid == 'M0009') {
+                        echo "<pre>".$grat_applicable_years;
+                        print_r($emp);exit();
+                    }*/
 
                     ?>
                     <tr id="row_<?php echo $eid; ?>">
@@ -158,7 +164,16 @@
                         <td><?php echo $display_yrs; ?></td>
                         <td><?php echo number_format($emp->mxemp_emp_current_salary, 2); ?></td>
                         <td><?php echo number_format($basic_salary, 2); ?></td>
-                        <td><?php echo number_format($gratuity_amount, 2); ?></td>
+                        <!--<td><?php /*echo number_format($gratuity_amount, 2); */?></td>-->
+                        <td>
+                            <?php
+                            if (isset($emp->gratuity_amount) && is_numeric($emp->gratuity_amount)) {
+                                echo number_format((float)$emp->gratuity_amount, 2);
+                            } else {
+                                echo '--';
+                            }
+                            ?>
+                        </td>
                         <td data-toggle="tooltip" title="<?php echo "Gratuity applicable 5 years past Date of Joining"; ?>" style="cursor:help; background-color: #fdf5e6;">
                                 <i class="fa fa-info-circle text-info" style="font-size: 10px;"></i>
                             <?php echo ($grat_applicable_years >=5)? "Yes":"No"; ?>
@@ -239,6 +254,7 @@
                             <select class="form-control" id="in_stat">
                                 <option value="Payable">Payable</option>
                                 <option value="Paid">Paid</option>
+                                <option value="Not Applicable">Not Applicable</option>
                             </select>
                         </div>
                         <div class="col-md-8">

@@ -2047,14 +2047,14 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         $sheet->mergeCells('A' . $rowIndex . ':C' . $rowIndex);
         $sheet->setCellValue('A' . $rowIndex, 'DIVISION: ' . $divisionName);
 
-        $sheet->mergeCells('D' . $rowIndex . ':L' . $rowIndex);
+        $sheet->mergeCells('D' . $rowIndex . ':M' . $rowIndex);
         $sheet->setCellValue('D' . $rowIndex, 'PAY SHEET FOR TRAINEE EMPLOYEES');
 
-        $sheet->mergeCells('M' . $rowIndex . ':Q' . $rowIndex);
-        $sheet->setCellValue('M' . $rowIndex, 'MAXWELL-F03/HRD/PAYS/00');
+        $sheet->mergeCells('N' . $rowIndex . ':R' . $rowIndex);
+        $sheet->setCellValue('N' . $rowIndex, 'MAXWELL-F03/HRD/PAYS/00');
 
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getFont()->setBold(true);
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->getFont()->setBold(true);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->applyFromArray($borderStyle);
         $rowIndex++;
 
         // --- ROW 2: LOGO BOX & INFO BOXES ---
@@ -2064,7 +2064,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         $sheet->getStyle('A' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
 
         // Center Box (Logo)
-        $sheet->mergeCells('D' . $rowIndex . ':L' . $rowIndex);
+        $sheet->mergeCells('D' . $rowIndex . ':M' . $rowIndex);
         if (file_exists('assets/img/logo.png')) {
             $objDrawing = new PHPExcel_Worksheet_Drawing();
             $objDrawing->setPath('assets/img/logo.png')->setHeight(40)->setCoordinates('G' . $rowIndex)->setWorksheet($sheet);
@@ -2074,22 +2074,22 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         $sheet->getStyle('D' . $rowIndex)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)->setVertical(PHPExcel_Style_Alignment::VERTICAL_BOTTOM);
 
         // Right Box
-        $sheet->mergeCells('M' . $rowIndex . ':Q' . $rowIndex);
-        $sheet->setCellValue('M' . $rowIndex, "BRANCH CODE: $branchCode\nBRANCH NAME: $branchName\nGenerated Date: " . date('d-m-Y H:i:s'));
-        $sheet->getStyle('M' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
+        $sheet->mergeCells('N' . $rowIndex . ':Q' . $rowIndex);
+        $sheet->setCellValue('N' . $rowIndex, "BRANCH CODE: $branchCode\nBRANCH NAME: $branchName\nGenerated Date: " . date('d-m-Y H:i:s'));
+        $sheet->getStyle('N' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
 
         $sheet->getRowDimension($rowIndex)->setRowHeight(65);
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getFont()->setBold(true);
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->getFont()->setBold(true);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->applyFromArray($borderStyle);
         $rowIndex++;
 
         // --- ROW 3: TRAINEE COLUMN HEADERS ---
         $headers = [
             'A' => 'S.No', 'B' => "EMP CODE/\nUAN NO", 'C' => 'EMP NAME', 'D' => 'STATUS',
-            'E' => 'DAYS', 'F' => 'SUN', 'G' => 'PH', 'H' => 'LOP', 'I' => 'PAY DAYS',
-            'J' => "STIPEND PER\nMONTH", 'K' => "STIPEND\nPAYABLE", 'L' => "OTHER\nDED.",
-            'M' => "ESI\nDED.", 'N' => "TOTAL\nDEDUCTIONS", 'O' => "NET AMT\nPAID",
-            'P' => "PAYMENT\nSTATUS", 'Q' => "SL\nBAL"
+            'E' => 'DAYS', 'F' => 'SUN', 'G' => 'PH', 'H' => 'SL WITH PAY', 'I' => 'LOP', 'J' => 'PAY DAYS',
+            'K' => "STIPEND PER\nMONTH", 'L' => "STIPEND\nPAYABLE", 'M' => "OTHER\nDED.",
+            'N' => "ESI\nDED.", 'O' => "TOTAL\nDEDUCTIONS", 'P' => "NET AMT\nPAID",
+            'Q' => "PAYMENT\nSTATUS", 'R' => "SL\nBAL"
         ];
 
         foreach ($headers as $col => $text) {
@@ -2110,6 +2110,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
             $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
             $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
+            //$lop_days = $lv->Absent  + $lv->First_Half_Absent  + $lv->Second_Half_Absent;
             $lop_days = $daysInMonth - $pay_days;
 
             $stipend_earned = (float)$pData->mxsal_net_sal;
@@ -2125,19 +2126,20 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $sheet->setCellValue('E' . $rowIndex, $present);
             $sheet->setCellValue('F' . $rowIndex, $wo);
             $sheet->setCellValue('G' . $rowIndex, $ph_oh);
-            $sheet->setCellValue('H' . $rowIndex, $lop_days);
-            $sheet->setCellValue('I' . $rowIndex, $pay_days);
-            $sheet->setCellValue('J' . $rowIndex, $pData->mxsal_gross_sal);
-            $sheet->setCellValue('K' . $rowIndex, $stipend_earned);
-            $sheet->setCellValue('L' . $rowIndex, $recovery);
-            $sheet->setCellValue('M' . $rowIndex, $esi_val);
-            $sheet->setCellValue('N' . $rowIndex, $total_ded);
-            $sheet->setCellValue('O' . $rowIndex, $net_paid);
-            $sheet->setCellValue('P' . $rowIndex, ($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID"));
-            $sheet->setCellValue('Q' . $rowIndex, $lv->CurrentSL);
+            $sheet->setCellValue('H' . $rowIndex, $pData->mxsal_sl_from_attendance);
+            $sheet->setCellValue('I' . $rowIndex, $lop_days);
+            $sheet->setCellValue('J' . $rowIndex, $pay_days);
+            $sheet->setCellValue('K' . $rowIndex, $pData->mxsal_gross_sal);
+            $sheet->setCellValue('L' . $rowIndex, $stipend_earned);
+            $sheet->setCellValue('M' . $rowIndex, $recovery);
+            $sheet->setCellValue('N' . $rowIndex, $esi_val);
+            $sheet->setCellValue('O' . $rowIndex, $total_ded);
+            $sheet->setCellValue('P' . $rowIndex, $net_paid);
+            $sheet->setCellValue('Q' . $rowIndex, ($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID"));
+            $sheet->setCellValue('R' . $rowIndex, $lv->CurrentSL);
 
-            $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-            $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
+            $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+            $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->applyFromArray($borderStyle);
             $sheet->getRowDimension($rowIndex)->setRowHeight(35);
 
             $totals['sp'] += $pData->mxsal_gross_sal; $totals['sa'] += $stipend_earned;
@@ -2149,19 +2151,19 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         // --- GRAND TOTAL ---
         $sheet->setCellValue('A' . $rowIndex, 'GRAND TOTAL');
         $sheet->mergeCells('A' . $rowIndex . ':I' . $rowIndex);
-        $sheet->setCellValue('J' . $rowIndex, $totals['sp']);
-        $sheet->setCellValue('K' . $rowIndex, $totals['sa']);
-        $sheet->setCellValue('L' . $rowIndex, $totals['od']);
-        $sheet->setCellValue('M' . $rowIndex, $totals['esi']);
-        $sheet->setCellValue('N' . $rowIndex, $totals['td']);
-        $sheet->setCellValue('O' . $rowIndex, $totals['np']);
+        $sheet->setCellValue('K' . $rowIndex, $totals['sp']);
+        $sheet->setCellValue('L' . $rowIndex, $totals['sa']);
+        $sheet->setCellValue('M' . $rowIndex, $totals['od']);
+        $sheet->setCellValue('N' . $rowIndex, $totals['esi']);
+        $sheet->setCellValue('O' . $rowIndex, $totals['td']);
+        $sheet->setCellValue('P' . $rowIndex, $totals['np']);
 
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getFont()->setBold(true);
-        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->getFont()->setBold(true);
+        $sheet->getStyle('A' . $rowIndex . ':R' . $rowIndex)->applyFromArray($borderStyle);
 
         // Auto-size columns A-C, others set fixed width
         foreach (range('A', 'C') as $col) { $sheet->getColumnDimension($col)->setAutoSize(true); }
-        foreach (range('D', 'Q') as $col) { $sheet->getColumnDimension($col)->setWidth(11); }
+        foreach (range('D', 'R') as $col) { $sheet->getColumnDimension($col)->setWidth(11); }
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="Trainee_Paysheet_' . $date . '.xlsx"');
@@ -2211,9 +2213,9 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         $sheet->mergeCells('G' . $rowIndex . ':L' . $rowIndex);
         $sheet->setCellValue('G' . $rowIndex, 'PAY SHEET FOR PROFESSIONAL');
 
-        $sheet->mergeCells('M' . $rowIndex . ':P' . $rowIndex);
-        $sheet->setCellValue('M' . $rowIndex, 'MAXWELL-F03/HRD/PAYS/00');
-        $sheet->getStyle('A' . $rowIndex . ':P' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->mergeCells('N' . $rowIndex . ':Q' . $rowIndex);
+        $sheet->setCellValue('N' . $rowIndex, 'MAXWELL-F03/HRD/PAYS/00');
+        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
         $sheet->getStyle('G' . $rowIndex)->getFont()->setBold(true);
         $rowIndex++;
 
@@ -2226,11 +2228,11 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         $sheet->setCellValue('C' . $rowIndex, $monthYearName . "\n" . $daysInMonth . "\nAP/HYD/59887");
         $sheet->getStyle('C' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
 
-        $sheet->mergeCells('G' . $rowIndex . ':L' . $rowIndex);
+        $sheet->mergeCells('G' . $rowIndex . ':M' . $rowIndex);
         $sheet->setCellValue('G' . $rowIndex, 'MAXWELL LOGISTICS PRIVATE LIMITED');
         $sheet->getStyle('G' . $rowIndex)->getFont()->setBold(true)->setSize(14);
-        $sheet->getStyle('G' . $rowIndex . ':L' . $rowIndex)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('G' . $rowIndex . ':L' . $rowIndex)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_BOTTOM);
+        $sheet->getStyle('G' . $rowIndex . ':M' . $rowIndex)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('G' . $rowIndex . ':M' . $rowIndex)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_BOTTOM);
 
         // LOGO FIX: Moving anchor to J
         if (file_exists('assets/img/logo.png')) {
@@ -2238,26 +2240,26 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $objDrawing->setName('Logo');
             $objDrawing->setPath('assets/img/logo.png');
             $objDrawing->setHeight(40);
-            $objDrawing->setCoordinates('J' . $rowIndex);
+            $objDrawing->setCoordinates('K' . $rowIndex);
             $objDrawing->setWorksheet($sheet);
         }
 
-        $sheet->mergeCells('M' . $rowIndex . ':N' . $rowIndex);
-        $sheet->setCellValue('M' . $rowIndex, "BRANCH CODE:\nBRANCH NAME:\nGenerated Date:");
+        $sheet->mergeCells('N' . $rowIndex . ':O' . $rowIndex);
+        $sheet->setCellValue('N' . $rowIndex, "BRANCH CODE:\nBRANCH NAME:\nGenerated Date:");
 
-        $sheet->mergeCells('O' . $rowIndex . ':P' . $rowIndex);
-        $sheet->setCellValue('O' . $rowIndex, $branchCode . "\n" . $branchName . "\n" . date('d-m-Y H:i:s'));
-        $sheet->getStyle('M' . $rowIndex . ':P' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
+        $sheet->mergeCells('P' . $rowIndex . ':Q' . $rowIndex);
+        $sheet->setCellValue('P' . $rowIndex, $branchCode . "\n" . $branchName . "\n" . date('d-m-Y H:i:s'));
+        $sheet->getStyle('N' . $rowIndex . ':Q' . $rowIndex)->getAlignment()->setWrapText(true)->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
 
         $sheet->getRowDimension($rowIndex)->setRowHeight(65);
-        $sheet->getStyle('A' . $rowIndex . ':P' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
         $rowIndex++;
 
         // --- ROW 3: HEADERS ---
         $headers = [
             'A'=>'S.No', 'B'=>'EMP CODE / UAN', 'C'=>'EMP NAME', 'D'=>'STATUS', 'E'=>'DAYS', 'F'=>'SUN',
-            'G'=>'PH', 'H'=>'LOP', 'I'=>'PAY DAYS', 'J'=>'RATE OF CONSULTANCY', 'K'=>'EARNED CHARGES',
-            'L'=>'RECOVERY', 'M'=>'TDS', 'N'=>'NET PAID', 'O'=>'PAY STATUS', 'P'=>'SL BAL'
+            'G'=>'PH', 'H'=>'SL ADJ', 'I'=>'LOP', 'J'=>'PAY DAYS', 'K'=>'RATE OF CONSULTANCY', 'L'=>'EARNED CHARGES',
+            'M'=>'RECOVERY', 'N'=>'TDS', 'O'=>'NET PAID', 'P'=>'PAY STATUS', 'Q'=>'SL BAL'
         ];
         foreach ($headers as $col => $val) {
             $sheet->setCellValue($col . $rowIndex, $val);
@@ -2277,6 +2279,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
             $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
             $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
+            //$lop_days = $lv->Absent  + $lv->First_Half_Absent  + $lv->Second_Half_Absent;
             $lop_days = $daysInMonth - $pay_days;
 
             $sheet->setCellValue('A' . $rowIndex, $i++);
@@ -2291,19 +2294,20 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
             $sheet->setCellValue('E' . $rowIndex, $present);
             $sheet->setCellValue('F' . $rowIndex, $wo);
             $sheet->setCellValue('G' . $rowIndex, $ph_oh);
-            $sheet->setCellValue('H' . $rowIndex, $lop_days);
-            $sheet->setCellValue('I' . $rowIndex, $pay_days);
-            $sheet->setCellValue('J' . $rowIndex, $pData->mxsal_gross_sal);
-            $sheet->setCellValue('K' . $rowIndex, $pData->mxsal_actual_gross);
-            $sheet->setCellValue('L' . $rowIndex, $pData->mxsal_loan_amount);
-            $sheet->setCellValue('M' . $rowIndex, $pData->mxsal_tds_amount);
-            $sheet->setCellValue('N' . $rowIndex, $pData->mxsal_net_sal);
-            $sheet->setCellValue('O' . $rowIndex, ($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID"));
-            $sheet->setCellValue('P' . $rowIndex, $lv->CurrentSL);
+            $sheet->setCellValue('H' . $rowIndex, ($pData->mxsal_sl_from_attendance));
+            $sheet->setCellValue('I' . $rowIndex, ($lop_days));
+            $sheet->setCellValue('J' . $rowIndex, $pay_days);
+            $sheet->setCellValue('K' . $rowIndex, $pData->mxsal_gross_sal);
+            $sheet->setCellValue('L' . $rowIndex, $pData->mxsal_actual_gross);
+            $sheet->setCellValue('M' . $rowIndex, $pData->mxsal_loan_amount);
+            $sheet->setCellValue('N' . $rowIndex, $pData->mxsal_tds_amount);
+            $sheet->setCellValue('O' . $rowIndex, $pData->mxsal_net_sal);
+            $sheet->setCellValue('P' . $rowIndex, ($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID"));
+            $sheet->setCellValue('Q' . $rowIndex, $lv->CurrentSL);
 
-            $sheet->getStyle('A' . $rowIndex . ':P' . ($rowIndex + 1))->applyFromArray($borderStyle);
-            $sheet->getStyle('A' . $rowIndex . ':P' . $rowIndex)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER)->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('J' . $rowIndex . ':N' . $rowIndex)->getNumberFormat()->setFormatCode('#,##0.00');
+            $sheet->getStyle('A' . $rowIndex . ':Q' . ($rowIndex + 1))->applyFromArray($borderStyle);
+            $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER)->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('K' . $rowIndex . ':O' . $rowIndex)->getNumberFormat()->setFormatCode('#,##0.00');
 
             $t['rate'] += $pData->mxsal_gross_sal; $t['earn'] += $pData->mxsal_actual_gross;
             $t['rec'] += $pData->mxsal_loan_amount; $t['tds'] += $pData->mxsal_tds_amount;
@@ -2314,18 +2318,18 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
 
         // --- GRAND TOTAL ---
         $sheet->setCellValue('A' . $rowIndex, 'GRAND TOTAL');
-        $sheet->mergeCells('A' . $rowIndex . ':I' . $rowIndex);
-        $sheet->setCellValue('J' . $rowIndex, $t['rate']);
-        $sheet->setCellValue('K' . $rowIndex, $t['earn']);
-        $sheet->setCellValue('L' . $rowIndex, $t['rec']);
-        $sheet->setCellValue('M' . $rowIndex, $t['tds']);
-        $sheet->setCellValue('N' . $rowIndex, $t['net']);
+        $sheet->mergeCells('A' . $rowIndex . ':J' . $rowIndex);
+        $sheet->setCellValue('K' . $rowIndex, $t['rate']);
+        $sheet->setCellValue('L' . $rowIndex, $t['earn']);
+        $sheet->setCellValue('M' . $rowIndex, $t['rec']);
+        $sheet->setCellValue('N' . $rowIndex, $t['tds']);
+        $sheet->setCellValue('O' . $rowIndex, $t['net']);
 
-        $sheet->getStyle('A' . $rowIndex . ':P' . $rowIndex)->applyFromArray($borderStyle);
-        $sheet->getStyle('A' . $rowIndex . ':P' . $rowIndex)->getFont()->setBold(true);
-        $sheet->getStyle('J' . $rowIndex . ':N' . $rowIndex)->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->applyFromArray($borderStyle);
+        $sheet->getStyle('A' . $rowIndex . ':Q' . $rowIndex)->getFont()->setBold(true);
+        $sheet->getStyle('J' . $rowIndex . ':O' . $rowIndex)->getNumberFormat()->setFormatCode('#,##0.00');
 
-        foreach (range('A', 'P') as $col) { $sheet->getColumnDimension($col)->setAutoSize(true); }
+        foreach (range('A', 'Q') as $col) { $sheet->getColumnDimension($col)->setAutoSize(true); }
         $sheet->getColumnDimension('C')->setAutoSize(false)->setWidth(30);
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -2573,109 +2577,310 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
      * Developed on: 08/03/2026
      */
 
-    private function _generate_professional_pdf_logic($paysheet_array, $userdata, $month, $year) {
+    private function _generate_professional_pdf_logic($paysheet_array, $userdata, $month, $year)
+    {
         require_once(APPPATH . 'libraries/tcpdf/tcpdf.php');
+
         $date = $userdata['date'];
         $divison = $userdata['divison'];
         $branch = $userdata['branch'];
 
-        $divisionName = ($divison != 0 && $divison != null) ? $paysheet_array[0]->mxd_name : "ALL OVER INDIA";
-        $branchName = ($branch != 0 && $branch != null && !empty($paysheet_array[0]->mxb_name)) ? $paysheet_array[0]->mxb_name : "All BRANCHES";
-        $branchCodeLabel = ($branch != 0 && $branch != null && !empty($paysheet_array[0]->mxb_short_code)) ? '<b>BRANCH CODE:</b> ' . $paysheet_array[0]->mxb_short_code . '<br>' : '';
+        $divisionName = ($divison != 0 && $divison != null)
+            ? $paysheet_array[0]->mxd_name
+            : "ALL OVER INDIA";
+
+        $branchName = ($branch != 0 && $branch != null && !empty($paysheet_array[0]->mxb_name))
+            ? $paysheet_array[0]->mxb_name
+            : "All BRANCHES";
+
+        $branchCodeLabel = ($branch != 0 && $branch != null && !empty($paysheet_array[0]->mxb_short_code))
+            ? '<b>BRANCH CODE:</b> ' . $paysheet_array[0]->mxb_short_code . '<br>'
+            : '';
 
         $monthYearName = strtoupper(date('F - Y', strtotime('01-' . $date)));
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
         $generatedDate = date('d-m-Y H:i:s');
 
         $pdf = new TCPDF('L', 'mm', 'LEGAL', true, 'UTF-8', false);
-        $pdf->setPrintHeader(false); $pdf->setPrintFooter(false);
-        $pdf->SetMargins(5, 5, 5); $pdf->SetAutoPageBreak(TRUE, 10);
+
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+
+        $pdf->SetMargins(5, 5, 5);
+        $pdf->SetAutoPageBreak(TRUE, 10);
 
         $i = 1;
+
         foreach (array_chunk($paysheet_array, 8) as $page_index => $current_page_data) {
+
             $pdf->AddPage();
             $pdf->SetFont('helvetica', '', 7);
 
-            $html = '<table border="0.5" cellpadding="4" style="width: 100%;">
-                        <thead>
-                            <tr>
-                                <td colspan="4" bgcolor="#eeeeee" style="font-size:8px;">
-                                    DIVISION: '.$divisionName.'<br>Company PF Code: AP/HYD/59887
-                                </td>
-                                <td colspan="7" align="center">
-                                    <img src="assets/img/logo.png" width="90"><br>
-                                    <span style="font-size:12px;"><b>MAXWELL LOGISTICS PRIVATE LIMITED</b></span><br>
-                                    <span style="font-size:10px;"><b>CONSULTANCY CHARGES FOR THE MONTH OF '.$monthYearName.'</b></span><br>
-                                    <span style="font-size:8px;">No. of days in Month: '.$daysInMonth.'</span>
-                                </td>
-                                <td colspan="5" align="right" bgcolor="#eeeeee" style="font-size:8px;">
-                                    <b>MAXWELL-F03/HRD/PAYS/00</b><br>'.$branchCodeLabel.'<b>BRANCH NAME:</b> '.$branchName.'<br><b>Generated:</b> '.$generatedDate.'
-                                </td>
-                            </tr>
-                            <tr style="background-color:#dfdfdf; font-weight:bold; text-align:center; font-size:7px;">
-                                <th rowspan="2" align="center">S.No</th>
-                                <th rowspan="2" align="center">EMP CODE/<br>UAN NO</th>
-                                <th rowspan="2">EMP NAME</th>
-                                <th rowspan="2" align="center">STATUS</th>
-                                <th rowspan="2" align="center">DAYS<br>WRK</th>
-                                <th rowspan="2" align="center">SUN</th>
-                                <th rowspan="2" align="center">PH</th>
-                                <th rowspan="2" align="center" bgcolor="#f2dede">LOP</th>
-                                <th rowspan="2" align="center">PAY<br>DAYS</th>
-                                <th rowspan="2" align="right">RATE OF CONSULTANCY<br>CHARGES PER MONTH</th>
-                                <th rowspan="2" align="right">CONSULTANCY<br>CHARGES PER MONTH</th>
-                                <th colspan="2" align="center">DEDUCTIONS</th>
-                                <th rowspan="2" align="right">NET AMT<br>PAID</th>
-                                <th rowspan="2" align="center">PAYMENT<br>STATUS</th>
-                                <th align="center">BALANCE</th>
-                            </tr>
-                            <tr style="background-color:#dfdfdf; font-weight:bold; text-align:center; font-size:7px;">
-                                <th align="right">RECOVERY</th>
-                                <th align="right">TDS</th>
-                                <th align="center">SL</th>
-                            </tr>
-                        </thead>
-                        <tbody>';
+            $html = '
+        <table border="0.5" cellpadding="2" cellspacing="0" style="width:100%;">
+
+            <thead>
+
+                <!-- TOP HEADER -->
+                <tr>
+                    <!-- LEFT SECTION -->
+                    <td colspan="4" width="29%" bgcolor="#eeeeee"
+                        style="font-size:8px;" align="left">
+                        DIVISION: ' . $divisionName . '<br>
+                        Company PF Code: AP/HYD/59887
+                    </td>
+                
+                    <!-- CENTRE SECTION -->
+                    <td colspan="7" width="35%" align="center">
+                        <img src="assets/img/logo.png" width="90"><br>
+                
+                        <span style="font-size:12px;">
+                            <b>MAXWELL LOGISTICS PRIVATE LIMITED</b>
+                        </span><br>
+                
+                        <span style="font-size:10px;">
+                            <b>CONSULTANCY CHARGES FOR THE MONTH OF ' . $monthYearName . '</b>
+                        </span><br>
+                
+                        <span style="font-size:8px;">
+                            No. of days in Month: ' . $daysInMonth . '
+                        </span>
+                    </td>
+                
+                    <!-- RIGHT SECTION -->
+                    <td colspan="6" width="36%" align="right"
+                        bgcolor="#eeeeee" style="font-size:8px;">
+                        <b>MAXWELL-F03/HRD/PAYS/00</b><br>
+                        ' . $branchCodeLabel . '
+                        <b>BRANCH NAME:</b> ' . $branchName . '<br>
+                        <b>Generated:</b> ' . $generatedDate . '
+                    </td>
+                </tr>
+
+                <!-- COLUMN HEADER - ROW 1 -->
+                <tr style="background-color:#dfdfdf; font-weight:bold; text-align:center; font-size:6.5px;">
+
+                    <th rowspan="2" width="4%" align="center">S.NO</th>
+
+                    <th rowspan="2" width="8%" align="center">
+                        EMP CODE/<br>UAN NO
+                    </th>
+
+                    <th rowspan="2" width="10%" align="center">
+                        EMP NAME
+                    </th>
+
+                    <th rowspan="2" width="7%" align="center">
+                        STATUS
+                    </th>
+
+                    <th rowspan="2" width="5%" align="center">
+                        DAYS<br>WRK
+                    </th>
+
+                    <th rowspan="2" width="4%" align="center">
+                        SUN
+                    </th>
+
+                    <th rowspan="2" width="4%" align="center">
+                        PH
+                    </th>
+
+                    <th rowspan="2" width="5%" align="center">
+                        SL ADJ
+                    </th>
+
+                    <th rowspan="2" width="4%" align="center" bgcolor="#f2dede">
+                        LOP
+                    </th>
+
+                    <th rowspan="2" width="5%" align="center">
+                        PAY<br>DAYS
+                    </th>
+
+                    <th rowspan="2" width="8%" align="center">
+                        RATE OF CONSULTANCY<br>CHARGES PER MONTH
+                    </th>
+
+                    <th rowspan="2" width="8%" align="center">
+                        CONSULTANCY<br>CHARGES PER MONTH
+                    </th>
+
+                    <th colspan="2" width="11%" align="center">
+                        DEDUCTIONS
+                    </th>
+
+                    <th rowspan="2" width="7%" align="center">
+                        NET AMT<br>PAID
+                    </th>
+
+                    <th rowspan="2" width="7%" align="center">
+                        PAYMENT<br>STATUS
+                    </th>
+
+                    <th width="3%" align="center">
+                        BALANCE
+                    </th>
+
+                </tr>
+
+                <!-- COLUMN HEADER - ROW 2 -->
+                <tr style="background-color:#dfdfdf; font-weight:bold; text-align:center; font-size:6.5px;">
+
+                    <th width="6%" align="center">
+                        RECOVERY
+                    </th>
+
+                    <th width="5%" align="center">
+                        TDS
+                    </th>
+
+                    <th width="3%" align="center">
+                        SL
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>';
 
             foreach ($current_page_data as $pData) {
-                $lv = $this->Salaries_model->get_leaves_count_data($pData->mxsal_emp_code, $year . "_" . $month)[0];
-                $present = $lv->Present + $lv->First_Half_Present + $lv->Second_Half_Present + $lv->regulation_full_day  + $lv->First_Half_regulation  + $lv->Second_Half_regulation + $lv->First_Half_Shortleave + $lv->Second_Half_Shortleave + $lv->ot_full_day + $lv->First_Half_ot + $lv->Second_Half_ot;
-                $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
-                $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
-                $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
+
+                $lv = $this->Salaries_model->get_leaves_count_data(
+                    $pData->mxsal_emp_code,
+                    $year . "_" . $month
+                )[0];
+
+                $present =
+                    $lv->Present +
+                    $lv->First_Half_Present +
+                    $lv->Second_Half_Present +
+                    $lv->regulation_full_day +
+                    $lv->First_Half_regulation +
+                    $lv->Second_Half_regulation +
+                    $lv->First_Half_Shortleave +
+                    $lv->Second_Half_Shortleave +
+                    $lv->ot_full_day +
+                    $lv->First_Half_ot +
+                    $lv->Second_Half_ot;
+
+                $ph_oh =
+                    $lv->Public_Holiday +
+                    $lv->First_Half_Public_Holiday +
+                    $lv->Second_Half_Public_Holiday +
+                    $lv->Optional_Holiday +
+                    $lv->First_Half_Optional_Holiday +
+                    $lv->Second_Half_Optional_Holiday;
+
+                $wo =
+                    $lv->Week_Off +
+                    $lv->First_Half_Week_Off +
+                    $lv->Second_Half_Week_Off;
+
+                $pay_days =
+                    $present +
+                    $wo +
+                    $ph_oh +
+                    $lv->Casualleave +
+                    $lv->First_Half_Casualleave +
+                    $lv->Second_Half_Casualleave +
+                    $lv->Sickleave +
+                    $lv->First_Half_Sickleave +
+                    $lv->Second_Half_Sickleave +
+                    $lv->Earnedleave +
+                    $lv->First_Half_Earnedleave +
+                    $lv->Second_Half_Earnedleave +
+                    $lv->Meternityleave +
+                    $lv->First_Half_Meternityleave +
+                    $lv->Second_Half_Meternityleave;
+
                 $lop_days = $daysInMonth - $pay_days;
 
-                $consultancy_earned = (float)$pData->mxsal_net_sal;
-                $recovery = (float)$pData->mxsal_loan_amount;
-                $tds_val = $pData->mxsal_tds_amount;
+                $consultancy_earned = (float) $pData->mxsal_net_sal;
+                $recovery = (float) $pData->mxsal_loan_amount;
+                $tds_val = (float) $pData->mxsal_tds_amount;
+
                 $final_net = $consultancy_earned - $recovery - $tds_val;
 
-                $html .= '<tr nobr="true" style="font-size:7px;">
-                <td align="center">'.$i++.'</td>
-                <td align="center">'.$pData->mxsal_emp_code.'<br>'.$pData->mxemp_emp_uan_number.'</td>
-                <td height="50">'.$pData->mxemp_emp_fname.' '.$pData->mxemp_emp_lname.'<br><i>SIGN:</i><br>__________</td>
-                <td align="center">PROFESSIONAL CHARGES</td>
-                <td align="center">'.$present.'</td>
-                <td align="center">'.$wo.'</td>
-                <td align="center">'.$ph_oh.'</td>
-                <td align="center" bgcolor="#f2dede">'.$lop_days.'</td>
-                <td align="center">'.$pay_days.'</td>
-                <td align="right">'.number_format($pData->mxsal_gross_sal, 2).'</td>
-                <td align="right">'.number_format($consultancy_earned, 2).'</td>
-                <td align="right">'.number_format($recovery, 2).'</td>
-                <td align="right">'.number_format($tds_val, 2).'</td>
-                <td align="right"><b>'.number_format($final_net, 2).'</b></td>
-                <td align="center">'.($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID").'</td>
-                <td align="center">'.$lv->CurrentSL.'</td>
-            </tr>';
+                $html .= '
+                        <tr nobr="true" style="font-size:7px;">
+                        
+                            <td width="4%" align="center">' . $i++ . '</td>
+                        
+                            <td width="8%" align="center">
+                                ' . $pData->mxsal_emp_code . '<br>
+                                ' . $pData->mxemp_emp_uan_number . '
+                            </td>
+                        
+                            <td width="10%" height="50">
+                                ' . $pData->mxemp_emp_fname . ' ' . $pData->mxemp_emp_lname . '<br>
+                                <i>SIGN:</i><br>
+                                ____________
+                            </td>
+                        
+                            <td width="7%" align="center">
+                                PROFESSIONAL CHARGES
+                            </td>
+                        
+                            <td width="5%" align="center">' . $present . '</td>
+                        
+                            <td width="4%" align="center">' . $wo . '</td>
+                        
+                            <td width="4%" align="center">' . $ph_oh . '</td>
+                        
+                            <td width="5%" align="center">
+                                ' . number_format($pData->mxsal_sl_from_attendance, 1) . '
+                            </td>
+                        
+                            <td width="4%" align="center" bgcolor="#f2dede">
+                                ' . $lop_days . '
+                            </td>
+                        
+                            <td width="5%" align="center">' . $pay_days . '</td>
+                        
+                            <td width="8%" align="right">
+                                ' . number_format($pData->mxsal_gross_sal, 2) . '
+                            </td>
+                        
+                            <td width="8%" align="right">
+                                ' . number_format($consultancy_earned, 2) . '
+                            </td>
+                        
+                            <td width="6%" align="right">
+                                ' . number_format($recovery, 2) . '
+                            </td>
+                        
+                            <td width="5%" align="right">
+                                ' . number_format($tds_val, 2) . '
+                            </td>
+                        
+                            <td width="7%" align="right">
+                                <b>' . number_format($final_net, 2) . '</b>
+                            </td>
+                        
+                            <td width="7%" align="center">
+                                ' . ($pData->mxsal_paid_status_flag == 1 ? "PAID" : "UNPAID") . '
+                            </td>
+                        
+                            <td width="3%" align="center">
+                                ' . $lv->CurrentSL . '
+                            </td>
+                        
+                        </tr>';
             }
 
-            $html .= '</tbody></table>';
+            $html .= '
+            </tbody>
+        </table>';
+
             $pdf->writeHTML($html, true, false, true, false, '');
         }
 
         ob_clean();
+
         $pdf->Output('professional_paysheet_' . $date . '.pdf', 'D');
+
         exit;
     }
 
@@ -2714,7 +2919,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         <td colspan="4" bgcolor="#eeeeee" style="font-size:8px;">
             <b>DIVISION:</b> '.$divisionName.'
         </td>
-        <td colspan="7" align="center">
+        <td colspan="8" align="center">
             <img src="assets/img/logo.png" width="90"><br>
             <span style="font-size:12px;"><b>MAXWELL LOGISTICS PRIVATE LIMITED</b></span><br>
             <span style="font-size:10px;"><b>PAY SHEET FOR TRAINEE EMPLOYEES ('.$monthYearName.')</b></span><br>
@@ -2732,6 +2937,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
         <th rowspan="2" align="center">DAYS<br>WRK</th>
         <th rowspan="2" align="center">SUN</th>
         <th rowspan="2" align="center">PH</th>
+        <th rowspan="2" align="center">SL With PAY</th>
         <th rowspan="2" align="center">LOP</th>
         <th rowspan="2" align="center">PAY<br>DAYS</th>
         <th rowspan="2" align="right">STIPEND PER MONTH</th>
@@ -2756,6 +2962,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
                 $ph_oh = $lv->Public_Holiday + $lv->First_Half_Public_Holiday + $lv->Second_Half_Public_Holiday + $lv->Optional_Holiday + $lv->First_Half_Optional_Holiday + $lv->Second_Half_Optional_Holiday;
                 $wo = $lv->Week_Off  + $lv->First_Half_Week_Off  + $lv->Second_Half_Week_Off;
                 $pay_days = $present + $wo + $ph_oh + $lv->Casualleave + $lv->First_Half_Casualleave + $lv->Second_Half_Casualleave + $lv->Sickleave + $lv->First_Half_Sickleave + $lv->Second_Half_Sickleave + $lv->Earnedleave + $lv->First_Half_Earnedleave + $lv->Second_Half_Earnedleave + $lv->Meternityleave + $lv->First_Half_Meternityleave + $lv->Second_Half_Meternityleave;
+
                 $lop_days = $daysInMonth - $pay_days;
 
                 $stipend_earned = (float)$pData->mxsal_net_sal;
@@ -2774,6 +2981,7 @@ $sheet->getStyle('A'.$rowIndex.':AG'.$rowIndex)->applyFromArray($styleArray);
                 <td align="center">'.$present.'</td>
                 <td align="center">'.$wo.'</td>
                 <td align="center">'.$ph_oh.'</td>
+                <td align="center">'.number_format($pData->mxsal_sl_from_attendance, 1).'</td>
                 <td align="center">'.$lop_days.'</td>
                 <td align="center">'.$pay_days.'</td>
                 <td align="right">'.number_format($pData->mxsal_gross_sal, 2).'</td>
